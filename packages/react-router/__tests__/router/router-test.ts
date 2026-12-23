@@ -2266,6 +2266,44 @@ describe("a router", () => {
       });
     });
 
+    it("leaves statusText empty for thrown data() with an explicit status and no statusText", async () => {
+      let t = setup({
+        routes: TASK_ROUTES,
+        initialEntries: ["/"],
+        hydrationData: {
+          loaderData: {
+            root: "ROOT_DATA",
+            index: "INDEX_DATA",
+          },
+        },
+      });
+
+      let nav = await t.navigate("/tasks");
+      await nav.loaders.tasks.reject(data("missing", 404));
+      expect(t.router.state.errors?.tasks).toEqual(
+        new ErrorResponseImpl(404, "", "missing"),
+      );
+    });
+
+    it("defaults status and statusText to 500 Internal Server Error for thrown data() without init", async () => {
+      let t = setup({
+        routes: TASK_ROUTES,
+        initialEntries: ["/"],
+        hydrationData: {
+          loaderData: {
+            root: "ROOT_DATA",
+            index: "INDEX_DATA",
+          },
+        },
+      });
+
+      let nav = await t.navigate("/tasks");
+      await nav.loaders.tasks.reject(data("oops"));
+      expect(t.router.state.errors?.tasks).toEqual(
+        new ErrorResponseImpl(500, "Internal Server Error", "oops"),
+      );
+    });
+
     it("sends proper arguments to actions", async () => {
       let t = setup({
         routes: TASK_ROUTES,

@@ -7803,9 +7803,10 @@ function dataWithResponseInitToResponse<D>(
 function dataWithResponseInitToErrorResponse<D>(
   data: DataWithResponseInit<D>,
 ): ErrorResponseImpl {
+  let status = data.init?.status;
   return new ErrorResponseImpl(
-    data.init?.status ?? 500,
-    data.init?.statusText ?? "Internal Server Error",
+    status ?? 500,
+    data.init?.statusText ?? (status == null ? "Internal Server Error" : ""),
     data.data,
   );
 }
